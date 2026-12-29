@@ -417,8 +417,13 @@
       pulseBarEl.style.width = `${Math.min(100, state.pulseCharge)}%`;
     }
 
+    // Dual-beam physics in Level 2+: secondary beam tilts oppositely/independently
+    const activeBeamTilt = state.level >= 2 && state.crystalPos > 0
+      ? -state.platformTilt * 0.9 + Math.sin(state.tiltNoisePhase * 1.3) * 0.14
+      : state.platformTilt;
+
     // Fragile Crystal sliding physics on the beam (gravity + friction + beam angle)
-    const crystalGravity = 2.6 * Math.sin(state.platformTilt);
+    const crystalGravity = 2.6 * Math.sin(activeBeamTilt);
     const crystalFriction = -state.crystalVel * 1.9;
     state.crystalVel += (crystalGravity + crystalFriction) * dt;
     state.crystalPos += state.crystalVel * dt;
@@ -637,6 +642,17 @@
     ctx.fill();
     ctx.stroke();
 
+    // Split upper balconies in Level 2+
+    if (state.level >= 2) {
+      const upperY = h * 0.44;
+      const upperW = balcW * 0.72;
+      ctx.fillStyle = 'rgba(18, 10, 38, 0.82)';
+      ctx.fillRect(0, upperY, upperW, 14);
+      ctx.strokeRect(0, upperY, upperW, 14);
+      ctx.fillRect(w - upperW, upperY, upperW, 14);
+      ctx.strokeRect(w - upperW, upperY, upperW, 14);
+    }
+
     // Balcony railing posts
     ctx.strokeStyle = 'rgba(247, 195, 92, 0.35)';
     for (let i = 1; i <= 3; i++) {
@@ -739,18 +755,47 @@
       ctx.restore();
     }
 
-    // Eclipse Core & Physics-Based Tilting Beam
-    ctx.save();
-    ctx.rotate(state.platformTilt);
-
+    // Eclipse Core & Physics-Based Tilting Beam(s)
     const beamHalfW = shieldRadius * 0.85;
-    ctx.strokeStyle = Math.abs(state.platformTilt) > 0.42 ? '#ff4d8d' : 'rgba(247, 195, 92, 0.78)';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-beamHalfW, 28);
-    ctx.lineTo(beamHalfW, 28);
-    ctx.stroke();
+    if (state.level >= 2) {
+      // Two tilting beams (Left & Right) sharing the crystal challenge
+      const rightTilt = -state.platformTilt * 0.9 + Math.sin(state.tiltNoisePhase * 1.3) * 0.14;
+
+      ctx.save();
+      ctx.rotate(state.platformTilt);
+      ctx.strokeStyle = Math.abs(state.platformTilt) > 0.42 ? '#ff4d8d' : 'rgba(247, 195, 92, 0.78)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-beamHalfW, 28);
+      ctx.lineTo(-4, 28);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(rightTilt);
+      ctx.strokeStyle = Math.abs(rightTilt) > 0.42 ? '#ff4d8d' : 'rgba(56, 232, 255, 0.78)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(4, 28);
+      ctx.lineTo(beamHalfW, 28);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.rotate(state.level >= 2 && state.crystalPos > 0 ? -state.platformTilt * 0.9 + Math.sin(state.tiltNoisePhase * 1.3) * 0.14 : state.platformTilt);
+
+    if (state.level === 1) {
+      ctx.strokeStyle = Math.abs(state.platformTilt) > 0.42 ? '#ff4d8d' : 'rgba(247, 195, 92, 0.78)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-beamHalfW, 28);
+      ctx.lineTo(beamHalfW, 28);
+      ctx.stroke();
+    }
 
     // Beam end weights
     ctx.fillStyle = '#38e8ff';
