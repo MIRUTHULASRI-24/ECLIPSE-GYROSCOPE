@@ -88,6 +88,9 @@
     shieldArc: Math.PI * 0.62,
     gimbalRot1: 0,
     gimbalRot2: 0,
+    precessionPhase: 0,
+    precessionTilt: 0,
+    angularVel: 0,
     shake: 0,
     elapsed: 0,
     spawnTimer: 0,
@@ -276,21 +279,29 @@
   }
 
   function update(dt) {
-    state.gimbalRot1 += dt * 0.45;
-    state.gimbalRot2 -= dt * 0.7;
-
-    if (state.shake > 0) {
-      state.shake = Math.max(0, state.shake - dt * 28);
-    }
-
     // Keyboard rotation
     const rotSpeed = 4.2;
     if (state.keys.left) state.targetAngle -= rotSpeed * dt;
     if (state.keys.right) state.targetAngle += rotSpeed * dt;
 
-    // Smoothly interpolate shield angle
+    // Smoothly interpolate shield angle & compute angular velocity for precession
     const diff = normalizeAngle(state.targetAngle - state.shieldAngle);
+    const prevAngle = state.shieldAngle;
     state.shieldAngle = normalizeAngle(state.shieldAngle + diff * Math.min(1, dt * 18));
+    const deltaAngle = normalizeAngle(state.shieldAngle - prevAngle);
+    state.angularVel = deltaAngle / Math.max(dt, 0.001);
+
+    // Realistic gyroscope spin & precession/nutation dynamics
+    const spinBoost = 1 + Math.min(2.5, Math.abs(state.angularVel) * 0.25);
+    state.gimbalRot1 += dt * 0.55 * spinBoost;
+    state.gimbalRot2 -= dt * 0.85 * spinBoost;
+    state.precessionPhase += dt * (2.4 + Math.abs(state.angularVel) * 0.6);
+    const targetTilt = Math.min(0.32, Math.abs(state.angularVel) * 0.035);
+    state.precessionTilt += (targetTilt - state.precessionTilt) * Math.min(1, dt * 8);
+
+    if (state.shake > 0) {
+      state.shake = Math.max(0, state.shake - dt * 28);
+    }
 
     if (!state.running || state.paused) return;
 
@@ -537,30 +548,37 @@
       ctx.stroke();
     }
 
-    // Rotating Gyroscope Gimbal Rings
+    // Rotating Golden Gyroscopes with Visual Precession
     const shieldRadius = Math.min(state.cx, state.cy, 220) * 0.34;
+    const precX = Math.sin(state.precessionPhase) * state.precessionTilt;
+    const precY = Math.cos(state.precessionPhase * 0.85) * state.precessionTilt;
+
     ctx.save();
     ctx.translate(state.cx, state.cy);
 
+    // Outer Golden Gimbal Ring
     ctx.save();
-    ctx.rotate(state.gimbalRot1);
-    ctx.strokeStyle = 'rgba(247, 195, 92, 0.55)';
+    ctx.rotate(state.shieldAngle * 0.35 + state.gimbalRot1 + precX * 0.6);
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.62)';
     ctx.shadowColor = '#f7c35c';
-    ctx.shadowBlur = 12;
-    ctx.lineWidth = 2;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = 2.2;
+    const outerAspect = Math.max(0.24, 0.44 + precY * 0.45);
     ctx.beginPath();
-    ctx.ellipse(0, 0, shieldRadius + 26, (shieldRadius + 26) * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, shieldRadius + 28, (shieldRadius + 28) * outerAspect, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
+    // Inner Golden Gimbal Ring
     ctx.save();
-    ctx.rotate(state.gimbalRot2);
-    ctx.strokeStyle = 'rgba(247, 195, 92, 0.35)';
+    ctx.rotate(-state.shieldAngle * 0.5 + state.gimbalRot2 - precY * 0.7);
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.42)';
     ctx.shadowColor = '#f7c35c';
-    ctx.shadowBlur = 8;
-    ctx.lineWidth = 1.6;
+    ctx.shadowBlur = 9;
+    ctx.lineWidth = 1.7;
+    const innerAspect = Math.max(0.26, 0.5 - precX * 0.45);
     ctx.beginPath();
-    ctx.ellipse(0, 0, shieldRadius + 15, (shieldRadius + 15) * 0.48, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, shieldRadius + 16, (shieldRadius + 16) * innerAspect, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
