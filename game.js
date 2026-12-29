@@ -319,8 +319,15 @@
 
     state.elapsed += dt;
     timerEl.textContent = formatTimer(state.elapsed);
-    state.penumbraPhase += dt * 0.28;
-    const penumbraIntensity = 0.5 + 0.5 * Math.sin(state.penumbraPhase);
+
+    // In Level 1, penumbras activate after 20s (after basic balancing & controlled jolts)
+    let penumbraIntensity = 0;
+    if (state.level > 1 || state.elapsed >= 20) {
+      state.penumbraPhase += dt * 0.28;
+      const raw = 0.5 + 0.5 * Math.sin(state.penumbraPhase);
+      const ramp = state.level === 1 ? Math.min(1, (state.elapsed - 20) / 6) : 1;
+      penumbraIntensity = raw * ramp;
+    }
 
     // Physics-based tilting beam & gyroscopic counter-torque
     state.tiltNoisePhase += dt * (1.1 + state.level * 0.25);
@@ -332,22 +339,24 @@
     state.platformTiltVel += (cosmicTorque + gravityTorque + gyroCounterTorque + damping) * dt;
     state.platformTilt = Math.max(-0.58, Math.min(0.58, state.platformTilt + state.platformTiltVel * dt));
 
-    // Random external cosmic jolts disturbing the platform
-    state.joltTimer -= dt;
-    if (state.joltTimer <= 0) {
-      const dir = Math.random() < 0.5 ? -1 : 1;
-      const strength = 0.85 + state.level * 0.22;
-      state.platformTiltVel += dir * strength;
-      state.crystalVel += dir * 0.35;
-      state.shake = 9;
-      state.shockwaves.push({
-        r: 28,
-        maxR: Math.min(state.cx, state.cy) * 0.75,
-        alpha: 0.9
-      });
-      spawnPopup(state.cx, state.cy - 68, 'COSMIC JOLT!', '#ff4d8d');
-      playTone(95, 0.28, 'triangle', 0.11, 48);
-      state.joltTimer = Math.max(3.5, 8.5 - state.level * 1.1) + Math.random() * 3;
+    // Random external cosmic jolts disturbing the platform (delayed until 10s in Level 1)
+    if (state.level > 1 || state.elapsed >= 10) {
+      state.joltTimer -= dt;
+      if (state.joltTimer <= 0) {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        const strength = state.level === 1 ? 0.55 : 0.85 + state.level * 0.22;
+        state.platformTiltVel += dir * strength;
+        state.crystalVel += dir * (state.level === 1 ? 0.2 : 0.35);
+        state.shake = 9;
+        state.shockwaves.push({
+          r: 28,
+          maxR: Math.min(state.cx, state.cy) * 0.75,
+          alpha: 0.9
+        });
+        spawnPopup(state.cx, state.cy - 68, 'COSMIC JOLT!', '#ff4d8d');
+        playTone(95, 0.28, 'triangle', 0.11, 48);
+        state.joltTimer = Math.max(3.5, 8.5 - state.level * 1.1) + Math.random() * 3;
+      }
     }
 
     // Penalize stability if crystal platform tilts too far
@@ -595,7 +604,9 @@
   }
 
   function drawPenumbra() {
-    const intensity = 0.5 + 0.5 * Math.sin(state.penumbraPhase);
+    if (state.level === 1 && state.elapsed < 20) return;
+    const ramp = state.level === 1 ? Math.min(1, (state.elapsed - 20) / 6) : 1;
+    const intensity = (0.5 + 0.5 * Math.sin(state.penumbraPhase)) * ramp;
     const sweepX = state.cx + Math.cos(state.penumbraPhase * 0.7) * (state.width * 0.35);
 
     ctx.save();
