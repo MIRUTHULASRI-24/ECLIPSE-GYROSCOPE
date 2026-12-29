@@ -22,6 +22,14 @@
   const finalScoreEl = document.getElementById('finalScore');
   const finalBestEl = document.getElementById('finalBest');
   const startBtn = document.getElementById('startBtn');
+  const menuView = document.getElementById('menuView');
+  const controlsView = document.getElementById('controlsView');
+  const levelsView = document.getElementById('levelsView');
+  const controlsBtn = document.getElementById('controlsBtn');
+  const levelsBtn = document.getElementById('levelsBtn');
+  const controlsBackBtn = document.getElementById('controlsBackBtn');
+  const levelsBackBtn = document.getElementById('levelsBackBtn');
+  const levelBtns = document.querySelectorAll('.level-btn');
 
   const STORAGE_KEY = 'eclipse_gyroscope_best_v1';
 
@@ -68,6 +76,7 @@
     score: 0,
     best: Number(localStorage.getItem(STORAGE_KEY) || 0),
     combo: 1,
+    level: 1,
     integrity: 3,
     pulseCharge: 0,
     shieldAngle: -Math.PI / 2,
@@ -151,7 +160,8 @@
     const angle = Math.random() * Math.PI * 2;
     const dist = Math.hypot(state.cx, state.cy) + 40;
     const isMote = Math.random() < 0.34;
-    const speedBase = 105 + Math.min(state.elapsed * 3.2, 160);
+    const levelMult = 1 + (state.level - 1) * 0.28;
+    const speedBase = (105 + Math.min(state.elapsed * 3.2, 160)) * levelMult;
     const speed = isMote ? speedBase * 0.88 : speedBase * (0.95 + Math.random() * 0.25);
 
     state.entities.push({
@@ -240,9 +250,16 @@
     finalScoreEl.textContent = state.score;
     finalBestEl.textContent = state.best;
     finalStats.classList.remove('hidden');
-    startBtn.textContent = 'RE-INITIATE ORBIT';
+    startBtn.textContent = 'PLAY AGAIN';
+    showMenuPanel('menu');
     overlay.classList.remove('hidden');
     playTone(180, 0.5, 'sawtooth', 0.1, 65);
+  }
+
+  function showMenuPanel(panel) {
+    menuView.classList.toggle('hidden', panel !== 'menu');
+    controlsView.classList.toggle('hidden', panel !== 'controls');
+    levelsView.classList.toggle('hidden', panel !== 'levels');
   }
 
   function update(dt) {
@@ -684,6 +701,19 @@
   });
 
   startBtn.addEventListener('click', startGame);
+  controlsBtn.addEventListener('click', () => showMenuPanel('controls'));
+  levelsBtn.addEventListener('click', () => showMenuPanel('levels'));
+  controlsBackBtn.addEventListener('click', () => showMenuPanel('menu'));
+  levelsBackBtn.addEventListener('click', () => showMenuPanel('menu'));
+
+  levelBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      levelBtns.forEach((b) => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.level = Number(btn.dataset.level || 1);
+    });
+  });
+
   window.addEventListener('resize', resize);
 
   resize();

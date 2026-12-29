@@ -58,28 +58,59 @@
     <main class="canvas-stage">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- Start / Pause / Game Over Overlay -->
+      <!-- Start / Main Menu / Game Over Overlay -->
       <section class="overlay" id="overlay" aria-live="polite">
         <div class="overlay-card">
           <p class="overlay-kicker" id="overlayKicker">COSMIC OBSERVATORY // SECTOR 7</p>
           <h2 class="overlay-title" id="overlayTitle">ECLIPSE GYROSCOPE</h2>
-          <p class="overlay-desc" id="overlayDesc">
-            Align the <span class="text-cyan">Cyan Shield</span> to deflect <span class="text-violet">Void Shards</span>.
-            Let <span class="text-gold">Solar Motes</span> reach the core to charge your <strong>Eclipse Pulse</strong>.
-          </p>
 
-          <div class="controls-grid">
-            <div class="control-pill"><span>Mouse / Touch</span> Aim Gyroscope</div>
-            <div class="control-pill"><span>A / D or ← / →</span> Rotate</div>
-            <div class="control-pill"><span>Space / Click</span> Eclipse Pulse</div>
+          <!-- Main Menu View -->
+          <div id="menuView">
+            <p class="overlay-desc" id="overlayDesc">
+              Align the <span class="text-cyan">Cyan Shield</span> to deflect <span class="text-violet">Void Shards</span>.
+              Let <span class="text-gold">Solar Motes</span> reach the core to charge your <strong>Eclipse Pulse</strong>.
+            </p>
+            <div class="menu-actions">
+              <button class="primary-btn" id="startBtn" type="button">PLAY</button>
+              <button class="secondary-btn" id="controlsBtn" type="button">CONTROLS</button>
+              <button class="secondary-btn" id="levelsBtn" type="button">LEVEL SELECTION</button>
+            </div>
           </div>
 
+          <!-- Controls View -->
+          <div id="controlsView" class="hidden">
+            <div class="controls-list">
+              <div class="control-row"><span>Mouse / Touch</span><strong>Aim Gyroscope Shield</strong></div>
+              <div class="control-row"><span>A / D or ← / →</span><strong>Rotate Shield</strong></div>
+              <div class="control-row"><span>Space / Click</span><strong>Trigger Eclipse Pulse (100%)</strong></div>
+            </div>
+            <button class="secondary-btn" id="controlsBackBtn" type="button">BACK TO MENU</button>
+          </div>
+
+          <!-- Level Selection View -->
+          <div id="levelsView" class="hidden">
+            <div class="levels-list" id="levelsList">
+              <button class="level-btn selected" data-level="1" type="button">
+                <span class="level-name">SECTOR I — DAWN ORBIT</span>
+                <span class="level-meta">Standard Speed</span>
+              </button>
+              <button class="level-btn" data-level="2" type="button">
+                <span class="level-name">SECTOR II — TWILIGHT CONVERGENCE</span>
+                <span class="level-meta">Fast Shards</span>
+              </button>
+              <button class="level-btn" data-level="3" type="button">
+                <span class="level-name">SECTOR III — SINGULARITY ECLIPSE</span>
+                <span class="level-meta">Extreme Velocity</span>
+              </button>
+            </div>
+            <button class="secondary-btn" id="levelsBackBtn" type="button">BACK TO MENU</button>
+          </div>
+
+          <!-- Game Over Stats -->
           <div class="final-stats hidden" id="finalStats">
             <div><span class="hud-label">FINAL SCORE</span><strong id="finalScore">0</strong></div>
             <div><span class="hud-label">BEST SCORE</span><strong id="finalBest">0</strong></div>
           </div>
-
-          <button class="primary-btn" id="startBtn" type="button">INITIATE ORBIT</button>
         </div>
       </section>
     </main>
