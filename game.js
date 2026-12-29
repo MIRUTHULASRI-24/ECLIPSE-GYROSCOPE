@@ -303,16 +303,23 @@
       state.unlockedLevel = 2;
       localStorage.setItem(UNLOCK_KEY, '2');
       syncLevelButtons();
+    } else if (state.level === 2 && state.unlockedLevel < 3) {
+      state.unlockedLevel = 3;
+      localStorage.setItem(UNLOCK_KEY, '3');
+      syncLevelButtons();
     }
     updateHUD();
-    overlayKicker.textContent = 'STABILIZATION COMPLETE // SECTOR II UNLOCKED';
-    overlayTitle.textContent = 'SECTOR I VICTORY';
-    overlayDesc.innerHTML = 'Crystal stabilized! <strong>Sector II — Twilight Convergence</strong> is now unlocked.';
+    const nextLvl = state.level + 1;
+    overlayKicker.textContent = `STABILIZATION COMPLETE // SECTOR ${nextLvl} UNLOCKED`;
+    overlayTitle.textContent = `SECTOR ${state.level} VICTORY`;
+    overlayDesc.innerHTML = state.level === 1
+      ? 'Crystal stabilized! <strong>Sector II — Twilight Convergence</strong> is now unlocked.'
+      : 'Both beams stabilized! <strong>Sector III — Singularity Eclipse</strong> is now unlocked.';
     finalScoreEl.textContent = state.score;
     finalBestEl.textContent = state.best;
     finalStats.classList.remove('hidden');
-    startBtn.textContent = 'NEXT LEVEL (SECTOR II)';
-    startBtn.dataset.nextLevel = '2';
+    startBtn.textContent = `NEXT LEVEL (SECTOR ${nextLvl})`;
+    startBtn.dataset.nextLevel = String(nextLvl);
     showMenuPanel('menu');
     overlay.classList.remove('hidden');
     playTone(523, 0.35, 'triangle', 0.12, 784);
@@ -384,6 +391,17 @@
 
     // Level 1 Victory after 35s of stabilization
     if (state.level === 1 && state.elapsed >= 35) {
+      winLevel();
+      return;
+    }
+
+    // Level 2 Victory after 45s AND both beams balanced
+    if (
+      state.level === 2 &&
+      state.elapsed >= 45 &&
+      Math.abs(state.platformTilt) < 0.25 &&
+      Math.abs(state.rightBeamTilt) < 0.25
+    ) {
       winLevel();
       return;
     }
@@ -616,6 +634,27 @@
       );
       ctx.stroke();
     }
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -638,6 +677,27 @@
     ctx.moveTo(state.cx, 0);
     ctx.lineTo(state.cx, state.height);
     ctx.stroke();
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -698,6 +758,27 @@
       ctx.lineTo(rx, balcY - 12);
       ctx.stroke();
     }
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -721,6 +802,27 @@
     grad.addColorStop(1, `rgba(4, 2, 12, ${0.58 * intensity})`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, state.width, state.height);
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -768,6 +870,27 @@
     ctx.beginPath();
     ctx.ellipse(0, 0, shieldRadius + 28, (shieldRadius + 28) * outerAspect, 0, 0, Math.PI * 2);
     ctx.stroke();
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
 
     // Inner Golden Gimbal Ring (hidden in Level 1 tutorial for single-gyroscope focus)
@@ -782,7 +905,28 @@
       ctx.beginPath();
       ctx.ellipse(0, 0, shieldRadius + 16, (shieldRadius + 16) * innerAspect, 0, 0, Math.PI * 2);
       ctx.stroke();
+      // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
       ctx.restore();
+    }
+
+    ctx.restore();
     }
 
     // Eclipse Core & Physics-Based Tilting Beam(s)
@@ -800,7 +944,28 @@
       ctx.moveTo(-beamHalfW, 28);
       ctx.lineTo(-4, 28);
       ctx.stroke();
+      // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
       ctx.restore();
+    }
+
+    ctx.restore();
 
       ctx.save();
       ctx.rotate(rightTilt);
@@ -811,7 +976,28 @@
       ctx.moveTo(4, 28);
       ctx.lineTo(beamHalfW, 28);
       ctx.stroke();
+      // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
       ctx.restore();
+    }
+
+    ctx.restore();
     }
 
     ctx.save();
@@ -850,6 +1036,27 @@
     ctx.lineTo(-7, 0);
     ctx.closePath();
     ctx.fill();
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
 
     // Stability feedback label
@@ -858,6 +1065,27 @@
     const stabText = crystalDanger ? 'CRITICAL!' : Math.abs(state.crystalPos) > 0.3 ? 'SLIPPING' : 'BALANCED';
     ctx.fillStyle = crystalDanger ? '#ff4d8d' : Math.abs(state.crystalPos) > 0.3 ? '#f7c35c' : '#38e8ff';
     ctx.fillText(stabText, 0, 48);
+
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
 
     ctx.restore();
 
@@ -895,6 +1123,27 @@
     ctx.stroke();
     ctx.shadowBlur = 0;
 
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
     ctx.restore();
 
     // Shockwaves
@@ -930,7 +1179,28 @@
         ctx.closePath();
         ctx.fill();
       }
+      // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
       ctx.restore();
+    }
+
+    ctx.restore();
     }
 
     // Particles
@@ -973,6 +1243,48 @@
       ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
       ctx.shadowBlur = 6;
       ctx.fillText(tip, state.cx, state.height - 26);
+      // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    }
+
+    // Level 2 Objective & Per-Beam Stability Indicators
+    if (state.running && state.level === 2) {
+      const leftOk = Math.abs(state.platformTilt) < 0.25;
+      const rightOk = Math.abs(state.rightBeamTilt) < 0.25;
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = leftOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(leftOk ? 'L-BEAM: OK' : 'L-BEAM: TILT', state.cx - 85, state.cy + 64);
+      ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
+      ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
+
+      const objText = state.elapsed >= 45
+        ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
+        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
+      ctx.fillText(objText, state.cx, state.height - 26);
       ctx.restore();
     }
 
