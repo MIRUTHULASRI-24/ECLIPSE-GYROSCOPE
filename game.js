@@ -25,6 +25,7 @@
   const finalScoreEl = document.getElementById('finalScore');
   const finalBestEl = document.getElementById('finalBest');
   const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
   const menuView = document.getElementById('menuView');
   const controlsView = document.getElementById('controlsView');
   const levelsView = document.getElementById('levelsView');
@@ -293,6 +294,7 @@
     state.joltTimer = 5.5;
     state.shake = 0;
     updateHUD();
+    restartBtn.classList.add('hidden');
     overlay.classList.add('hidden');
     playTone(330, 0.25, 'sine', 0.08, 520);
     startBGM();
@@ -1357,13 +1359,25 @@
     }
   });
 
+  restartBtn.addEventListener('click', () => {
+    delete startBtn.dataset.nextLevel;
+    startGame();
+  });
+
   window.addEventListener('keydown', (e) => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      if (state.running) togglePause();
+    }
+    if (e.code === 'KeyR') {
+      delete startBtn.dataset.nextLevel;
+      startGame();
+    }
     if (e.code === 'Space') {
       e.preventDefault();
-      if (state.running) triggerPulse();
-      else startGame();
+      if (state.running && !state.paused) triggerPulse();
+      else if (!state.running) startGame();
     }
   });
 
@@ -1382,9 +1396,11 @@
       overlayDesc.textContent = 'Press Resume or the Pause button to continue your orbit.';
       finalStats.classList.add('hidden');
       startBtn.textContent = 'RESUME';
+      restartBtn.classList.remove('hidden');
       showMenuPanel('menu');
       overlay.classList.remove('hidden');
     } else {
+      restartBtn.classList.add('hidden');
       overlay.classList.add('hidden');
     }
   }
