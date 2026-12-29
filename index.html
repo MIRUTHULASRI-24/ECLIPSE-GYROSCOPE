@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ECLIPSE GYROSCOPE — Cosmic Observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="observatory-shell">
+    <!-- Top Observatory HUD -->
+    <header class="hud-bar" aria-label="Observatory Telemetry">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span class="hud-value" id="scoreVal">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">BEST</span>
+          <span class="hud-value muted" id="bestVal">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">COMBO</span>
+          <span class="hud-value accent" id="comboVal">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-title">
+        <span class="observatory-badge">OBS-09 // ECLIPSE</span>
+        <h1>ECLIPSE GYROSCOPE</h1>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-stat">
+          <span class="hud-label">INTEGRITY</span>
+          <div class="integrity-nodes" id="integrityNodes" aria-label="Core Integrity">
+            <span class="node active"></span>
+            <span class="node active"></span>
+            <span class="node active"></span>
+          </div>
+        </div>
+        <div class="hud-stat pulse-stat">
+          <span class="hud-label">PULSE</span>
+          <div class="pulse-bar-track">
+            <div class="pulse-bar-fill" id="pulseBar"></div>
+          </div>
+        </div>
+        <button class="icon-btn" id="muteBtn" type="button" title="Toggle Audio" aria-label="Toggle Audio">
+          <span id="muteIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="canvas-stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Start / Pause / Game Over Overlay -->
+      <section class="overlay" id="overlay" aria-live="polite">
+        <div class="overlay-card">
+          <p class="overlay-kicker" id="overlayKicker">COSMIC OBSERVATORY // SECTOR 7</p>
+          <h2 class="overlay-title" id="overlayTitle">ECLIPSE GYROSCOPE</h2>
+          <p class="overlay-desc" id="overlayDesc">
+            Align the <span class="text-cyan">Cyan Shield</span> to deflect <span class="text-violet">Void Shards</span>.
+            Let <span class="text-gold">Solar Motes</span> reach the core to charge your <strong>Eclipse Pulse</strong>.
+          </p>
+
+          <div class="controls-grid">
+            <div class="control-pill"><span>Mouse / Touch</span> Aim Gyroscope</div>
+            <div class="control-pill"><span>A / D or ← / →</span> Rotate</div>
+            <div class="control-pill"><span>Space / Click</span> Eclipse Pulse</div>
+          </div>
+
+          <div class="final-stats hidden" id="finalStats">
+            <div><span class="hud-label">FINAL SCORE</span><strong id="finalScore">0</strong></div>
+            <div><span class="hud-label">BEST SCORE</span><strong id="finalBest">0</strong></div>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">INITIATE ORBIT</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
