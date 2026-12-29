@@ -93,6 +93,8 @@
     angularVel: 0,
     platformTilt: 0,
     platformTiltVel: 0,
+    crystalPos: 0,
+    crystalVel: 0,
     tiltNoisePhase: 0,
     shake: 0,
     elapsed: 0,
@@ -252,6 +254,8 @@
     state.popups = [];
     state.platformTilt = 0;
     state.platformTiltVel = 0;
+    state.crystalPos = 0;
+    state.crystalVel = 0;
     state.shake = 0;
     updateHUD();
     overlay.classList.add('hidden');
@@ -327,6 +331,28 @@
     if (Math.abs(state.platformTilt) > 0.42) {
       state.pulseCharge = Math.max(0, state.pulseCharge - dt * 12);
       pulseBarEl.style.width = `${Math.min(100, state.pulseCharge)}%`;
+    }
+
+    // Fragile Crystal sliding physics on the beam (gravity + friction + beam angle)
+    const crystalGravity = 2.6 * Math.sin(state.platformTilt);
+    const crystalFriction = -state.crystalVel * 1.9;
+    state.crystalVel += (crystalGravity + crystalFriction) * dt;
+    state.crystalPos += state.crystalVel * dt;
+
+    if (Math.abs(state.crystalPos) >= 1) {
+      state.integrity -= 1;
+      state.combo = 1;
+      state.shake = 12;
+      state.crystalPos = 0;
+      state.crystalVel = 0;
+      spawnParticles(state.cx, state.cy + 28, '#ff4d8d', 20, 190);
+      spawnPopup(state.cx, state.cy + 10, 'CRYSTAL SHATTERED!', '#ff4d8d');
+      playTone(130, 0.3, 'sawtooth', 0.12, 60);
+      updateHUD();
+      if (state.integrity <= 0) {
+        endGame();
+        return;
+      }
     }
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
@@ -622,6 +648,32 @@
     ctx.arc(-beamHalfW, 28, 4.5, 0, Math.PI * 2);
     ctx.arc(beamHalfW, 28, 4.5, 0, Math.PI * 2);
     ctx.fill();
+
+    // Glowing Fragile Crystal on the beam
+    const cxPos = state.crystalPos * (beamHalfW - 10);
+    const crystalDanger = Math.abs(state.crystalPos) > 0.65;
+    const crystalColor = crystalDanger ? '#ff4d8d' : '#9cf6ff';
+    ctx.save();
+    ctx.translate(cxPos, 17);
+    ctx.fillStyle = crystalColor;
+    ctx.shadowColor = crystalColor;
+    ctx.shadowBlur = crystalDanger ? 18 : 12;
+    ctx.beginPath();
+    ctx.moveTo(0, -11);
+    ctx.lineTo(7, 0);
+    ctx.lineTo(0, 9);
+    ctx.lineTo(-7, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Stability feedback label
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    const stabText = crystalDanger ? 'CRITICAL!' : Math.abs(state.crystalPos) > 0.3 ? 'SLIPPING' : 'BALANCED';
+    ctx.fillStyle = crystalDanger ? '#ff4d8d' : Math.abs(state.crystalPos) > 0.3 ? '#f7c35c' : '#38e8ff';
+    ctx.fillText(stabText, 0, 48);
+
     ctx.restore();
 
     const corona = ctx.createRadialGradient(0, 0, 12, 0, 0, 44);
