@@ -97,6 +97,7 @@
     crystalVel: 0,
     tiltNoisePhase: 0,
     joltTimer: 6,
+    penumbraPhase: 0,
     shake: 0,
     elapsed: 0,
     spawnTimer: 0,
@@ -318,10 +319,12 @@
 
     state.elapsed += dt;
     timerEl.textContent = formatTimer(state.elapsed);
+    state.penumbraPhase += dt * 0.28;
+    const penumbraIntensity = 0.5 + 0.5 * Math.sin(state.penumbraPhase);
 
     // Physics-based tilting beam & gyroscopic counter-torque
     state.tiltNoisePhase += dt * (1.1 + state.level * 0.25);
-    const cosmicTorque = Math.sin(state.tiltNoisePhase) * (0.28 + state.level * 0.08);
+    const cosmicTorque = Math.sin(state.tiltNoisePhase) * (0.28 + state.level * 0.08) * (1 + penumbraIntensity * 0.65);
     const gravityTorque = Math.sin(state.platformTilt) * 1.15;
     const gyroCounterTorque = -state.angularVel * 0.32 - Math.cos(state.shieldAngle) * 0.18;
     const damping = -state.platformTiltVel * 1.8;
@@ -377,8 +380,8 @@
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
       spawnEntity();
-      const interval = Math.max(0.28, 1.05 - state.elapsed * 0.014);
-      state.spawnTimer = interval;
+      const baseInterval = Math.max(0.28, 1.05 - state.elapsed * 0.014);
+      state.spawnTimer = baseInterval * (1 - penumbraIntensity * 0.22);
     }
 
     const shieldRadius = Math.min(state.cx, state.cy, 220) * 0.34;
@@ -591,6 +594,27 @@
     ctx.restore();
   }
 
+  function drawPenumbra() {
+    const intensity = 0.5 + 0.5 * Math.sin(state.penumbraPhase);
+    const sweepX = state.cx + Math.cos(state.penumbraPhase * 0.7) * (state.width * 0.35);
+
+    ctx.save();
+    const grad = ctx.createRadialGradient(
+      sweepX,
+      state.cy * 0.5,
+      state.width * 0.08,
+      sweepX,
+      state.cy * 0.5,
+      state.width * 0.75
+    );
+    grad.addColorStop(0, `rgba(247, 195, 92, ${0.06 * intensity})`);
+    grad.addColorStop(0.45, `rgba(18, 6, 38, ${0.38 * intensity})`);
+    grad.addColorStop(1, `rgba(4, 2, 12, ${0.58 * intensity})`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, state.width, state.height);
+    ctx.restore();
+  }
+
   function draw(now) {
     ctx.clearRect(0, 0, state.width, state.height);
 
@@ -603,6 +627,7 @@
     }
 
     drawObservatoryBackdrop(now);
+    drawPenumbra();
     drawCrystalBeam(now);
 
     // Observatory reticle rings
