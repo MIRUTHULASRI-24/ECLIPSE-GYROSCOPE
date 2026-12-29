@@ -174,7 +174,7 @@
     const angle = Math.random() * Math.PI * 2;
     const dist = Math.hypot(state.cx, state.cy) + 40;
     const isMote = Math.random() < 0.34;
-    const levelMult = 1 + (state.level - 1) * 0.28;
+    const levelMult = state.level === 1 ? 0.78 + Math.min(0.25, state.elapsed * 0.008) : 1 + (state.level - 1) * 0.28;
     const speedBase = (105 + Math.min(state.elapsed * 3.2, 160)) * levelMult;
     const speed = isMote ? speedBase * 0.88 : speedBase * (0.95 + Math.random() * 0.25);
 
@@ -661,18 +661,20 @@
     ctx.stroke();
     ctx.restore();
 
-    // Inner Golden Gimbal Ring
-    ctx.save();
-    ctx.rotate(-state.shieldAngle * 0.5 + state.gimbalRot2 - precY * 0.7);
-    ctx.strokeStyle = 'rgba(247, 195, 92, 0.42)';
-    ctx.shadowColor = '#f7c35c';
-    ctx.shadowBlur = 9;
-    ctx.lineWidth = 1.7;
-    const innerAspect = Math.max(0.26, 0.5 - precX * 0.45);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, shieldRadius + 16, (shieldRadius + 16) * innerAspect, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    // Inner Golden Gimbal Ring (hidden in Level 1 tutorial for single-gyroscope focus)
+    if (state.level > 1) {
+      ctx.save();
+      ctx.rotate(-state.shieldAngle * 0.5 + state.gimbalRot2 - precY * 0.7);
+      ctx.strokeStyle = 'rgba(247, 195, 92, 0.42)';
+      ctx.shadowColor = '#f7c35c';
+      ctx.shadowBlur = 9;
+      ctx.lineWidth = 1.7;
+      const innerAspect = Math.max(0.26, 0.5 - precX * 0.45);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, shieldRadius + 16, (shieldRadius + 16) * innerAspect, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Eclipse Core & Physics-Based Tilting Beam
     ctx.save();
@@ -817,6 +819,24 @@
     ctx.globalAlpha = 1;
 
     drawObservatoryBalconies();
+
+    // Level 1 Tutorial Room Instructions
+    if (state.running && state.level === 1 && state.elapsed < 26) {
+      let tip = 'TUTORIAL: Use A/D or Mouse to counter platform tilt & balance the crystal';
+      if (state.elapsed >= 8 && state.elapsed < 17) {
+        tip = 'TUTORIAL: Block pink Void Shards with Cyan Shield • Collect gold Solar Motes';
+      } else if (state.elapsed >= 17) {
+        tip = 'TUTORIAL: At 100% Crystal Stability, press SPACE or Click for Eclipse Pulse!';
+      }
+      ctx.save();
+      ctx.font = '600 12px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(230, 238, 252, 0.9)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+      ctx.shadowBlur = 6;
+      ctx.fillText(tip, state.cx, state.height - 26);
+      ctx.restore();
+    }
 
     ctx.restore();
   }
