@@ -6,10 +6,13 @@
 
   // HUD elements
   const scoreEl = document.getElementById('scoreVal');
+  const levelEl = document.getElementById('levelVal');
+  const timerEl = document.getElementById('timerVal');
   const bestEl = document.getElementById('bestVal');
-  const comboEl = document.getElementById('comboVal');
   const pulseBarEl = document.getElementById('pulseBar');
   const integrityNodesEl = document.getElementById('integrityNodes');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const pauseIcon = document.getElementById('pauseIcon');
   const muteBtn = document.getElementById('muteBtn');
   const muteIcon = document.getElementById('muteIcon');
 
@@ -68,6 +71,7 @@
   // Game state
   const state = {
     running: false,
+    paused: false,
     width: 0,
     height: 0,
     cx: 0,
@@ -206,10 +210,17 @@
     }
   }
 
+  function formatTimer(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
   function updateHUD() {
     scoreEl.textContent = state.score;
+    levelEl.textContent = state.level;
+    timerEl.textContent = formatTimer(state.elapsed);
     bestEl.textContent = state.best;
-    comboEl.textContent = `x${state.combo}`;
     pulseBarEl.style.width = `${Math.min(100, state.pulseCharge)}%`;
 
     const nodes = integrityNodesEl.querySelectorAll('.node');
@@ -221,6 +232,8 @@
   function startGame() {
     ensureAudio();
     state.running = true;
+    state.paused = false;
+    pauseIcon.textContent = '⏸';
     state.score = 0;
     state.combo = 1;
     state.integrity = 3;
@@ -279,9 +292,10 @@
     const diff = normalizeAngle(state.targetAngle - state.shieldAngle);
     state.shieldAngle = normalizeAngle(state.shieldAngle + diff * Math.min(1, dt * 18));
 
-    if (!state.running) return;
+    if (!state.running || state.paused) return;
 
     state.elapsed += dt;
+    timerEl.textContent = formatTimer(state.elapsed);
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
       spawnEntity();
@@ -695,12 +709,37 @@
     if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
   });
 
+  function togglePause() {
+    if (!state.running) return;
+    state.paused = !state.paused;
+    pauseIcon.textContent = state.paused ? '▶' : '⏸';
+    if (state.paused) {
+      overlayKicker.textContent = 'OBSERVATORY PAUSED';
+      overlayTitle.textContent = 'ORBIT SUSPENDED';
+      overlayDesc.textContent = 'Press Resume or the Pause button to continue your orbit.';
+      finalStats.classList.add('hidden');
+      startBtn.textContent = 'RESUME';
+      showMenuPanel('menu');
+      overlay.classList.remove('hidden');
+    } else {
+      overlay.classList.add('hidden');
+    }
+  }
+
+  pauseBtn.addEventListener('click', togglePause);
+
   muteBtn.addEventListener('click', () => {
     muted = !muted;
     muteIcon.textContent = muted ? '🔇' : '🔊';
   });
 
-  startBtn.addEventListener('click', startGame);
+  startBtn.addEventListener('click', () => {
+    if (state.running && state.paused) {
+      togglePause();
+    } else {
+      startGame();
+    }
+  });
   controlsBtn.addEventListener('click', () => showMenuPanel('controls'));
   levelsBtn.addEventListener('click', () => showMenuPanel('levels'));
   controlsBackBtn.addEventListener('click', () => showMenuPanel('menu'));

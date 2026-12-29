@@ -19,12 +19,16 @@
           <span class="hud-value" id="scoreVal">0</span>
         </div>
         <div class="hud-stat">
-          <span class="hud-label">BEST</span>
-          <span class="hud-value muted" id="bestVal">0</span>
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-value accent" id="levelVal">1</span>
         </div>
         <div class="hud-stat">
-          <span class="hud-label">COMBO</span>
-          <span class="hud-value accent" id="comboVal">x1</span>
+          <span class="hud-label">TIMER</span>
+          <span class="hud-value" id="timerVal">00:00</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">BEST</span>
+          <span class="hud-value muted" id="bestVal">0</span>
         </div>
       </div>
 
@@ -35,19 +39,22 @@
 
       <div class="hud-group hud-right">
         <div class="hud-stat">
-          <span class="hud-label">INTEGRITY</span>
-          <div class="integrity-nodes" id="integrityNodes" aria-label="Core Integrity">
+          <span class="hud-label">LIVES</span>
+          <div class="integrity-nodes" id="integrityNodes" aria-label="Lives">
             <span class="node active"></span>
             <span class="node active"></span>
             <span class="node active"></span>
           </div>
         </div>
         <div class="hud-stat pulse-stat">
-          <span class="hud-label">PULSE</span>
+          <span class="hud-label">CRYSTAL STABILITY</span>
           <div class="pulse-bar-track">
             <div class="pulse-bar-fill" id="pulseBar"></div>
           </div>
         </div>
+        <button class="icon-btn" id="pauseBtn" type="button" title="Pause / Resume" aria-label="Pause or Resume">
+          <span id="pauseIcon">⏸</span>
+        </button>
         <button class="icon-btn" id="muteBtn" type="button" title="Toggle Audio" aria-label="Toggle Audio">
           <span id="muteIcon">🔊</span>
         </button>
