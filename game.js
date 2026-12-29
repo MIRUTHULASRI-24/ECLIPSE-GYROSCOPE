@@ -388,10 +388,11 @@
       return;
     }
 
-    // In Level 1, penumbras activate after 20s (after basic balancing & controlled jolts)
+    // In Level 1, penumbras activate after 20s; Level 2+ has faster penumbra cycles
     let penumbraIntensity = 0;
     if (state.level > 1 || state.elapsed >= 20) {
-      state.penumbraPhase += dt * 0.28;
+      const penSpeed = 0.28 + (state.level - 1) * 0.16;
+      state.penumbraPhase += dt * penSpeed;
       const raw = 0.5 + 0.5 * Math.sin(state.penumbraPhase);
       const ramp = state.level === 1 ? Math.min(1, (state.elapsed - 20) / 6) : 1;
       penumbraIntensity = raw * ramp;
@@ -421,9 +422,12 @@
       state.joltTimer -= dt;
       if (state.joltTimer <= 0) {
         const dir = Math.random() < 0.5 ? -1 : 1;
-        const strength = state.level === 1 ? 0.55 : 0.85 + state.level * 0.22;
+        const strength = state.level === 1 ? 0.55 : 1.15 + state.level * 0.28;
         state.platformTiltVel += dir * strength;
-        state.crystalVel += dir * (state.level === 1 ? 0.2 : 0.35);
+        if (state.level >= 2) {
+          state.rightBeamVel -= dir * strength * 0.9;
+        }
+        state.crystalVel += dir * (state.level === 1 ? 0.2 : 0.42);
         state.shake = 9;
         state.shockwaves.push({
           r: 28,
@@ -436,9 +440,10 @@
       }
     }
 
-    // Penalize stability if crystal platform tilts too far
-    if (Math.abs(state.platformTilt) > 0.42) {
-      state.pulseCharge = Math.max(0, state.pulseCharge - dt * 12);
+    // Penalize stability if either crystal platform tilts too far (simultaneous stabilization)
+    const eitherTilted = Math.abs(state.platformTilt) > 0.42 || (state.level >= 2 && Math.abs(state.rightBeamTilt) > 0.42);
+    if (eitherTilted) {
+      state.pulseCharge = Math.max(0, state.pulseCharge - dt * 14);
       pulseBarEl.style.width = `${Math.min(100, state.pulseCharge)}%`;
     }
 
