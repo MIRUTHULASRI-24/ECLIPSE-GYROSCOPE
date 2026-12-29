@@ -91,6 +91,9 @@
     precessionPhase: 0,
     precessionTilt: 0,
     angularVel: 0,
+    platformTilt: 0,
+    platformTiltVel: 0,
+    tiltNoisePhase: 0,
     shake: 0,
     elapsed: 0,
     spawnTimer: 0,
@@ -247,6 +250,8 @@
     state.particles = [];
     state.shockwaves = [];
     state.popups = [];
+    state.platformTilt = 0;
+    state.platformTiltVel = 0;
     state.shake = 0;
     updateHUD();
     overlay.classList.add('hidden');
@@ -307,6 +312,22 @@
 
     state.elapsed += dt;
     timerEl.textContent = formatTimer(state.elapsed);
+
+    // Physics-based tilting beam & gyroscopic counter-torque
+    state.tiltNoisePhase += dt * (1.1 + state.level * 0.25);
+    const cosmicTorque = Math.sin(state.tiltNoisePhase) * (0.28 + state.level * 0.08);
+    const gravityTorque = Math.sin(state.platformTilt) * 1.15;
+    const gyroCounterTorque = -state.angularVel * 0.32 - Math.cos(state.shieldAngle) * 0.18;
+    const damping = -state.platformTiltVel * 1.8;
+
+    state.platformTiltVel += (cosmicTorque + gravityTorque + gyroCounterTorque + damping) * dt;
+    state.platformTilt = Math.max(-0.58, Math.min(0.58, state.platformTilt + state.platformTiltVel * dt));
+
+    // Penalize stability if crystal platform tilts too far
+    if (Math.abs(state.platformTilt) > 0.42) {
+      state.pulseCharge = Math.max(0, state.pulseCharge - dt * 12);
+      pulseBarEl.style.width = `${Math.min(100, state.pulseCharge)}%`;
+    }
     state.spawnTimer -= dt;
     if (state.spawnTimer <= 0) {
       spawnEntity();
@@ -582,7 +603,27 @@
     ctx.stroke();
     ctx.restore();
 
-    // Eclipse Core
+    // Eclipse Core & Physics-Based Tilting Beam
+    ctx.save();
+    ctx.rotate(state.platformTilt);
+
+    const beamHalfW = shieldRadius * 0.85;
+    ctx.strokeStyle = Math.abs(state.platformTilt) > 0.42 ? '#ff4d8d' : 'rgba(247, 195, 92, 0.78)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-beamHalfW, 28);
+    ctx.lineTo(beamHalfW, 28);
+    ctx.stroke();
+
+    // Beam end weights
+    ctx.fillStyle = '#38e8ff';
+    ctx.beginPath();
+    ctx.arc(-beamHalfW, 28, 4.5, 0, Math.PI * 2);
+    ctx.arc(beamHalfW, 28, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     const corona = ctx.createRadialGradient(0, 0, 12, 0, 0, 44);
     corona.addColorStop(0, 'rgba(247, 195, 92, 0.55)');
     corona.addColorStop(0.55, 'rgba(56, 232, 255, 0.16)');
