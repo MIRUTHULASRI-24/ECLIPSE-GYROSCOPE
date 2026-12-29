@@ -35,6 +35,7 @@
   const levelBtns = document.querySelectorAll('.level-btn');
 
   const STORAGE_KEY = 'eclipse_gyroscope_best_v1';
+  const UNLOCK_KEY = 'eclipse_gyroscope_unlocked_v1';
 
   // Audio synthesizer (Web Audio API)
   let audioCtx = null;
@@ -79,6 +80,7 @@
     dpr: 1,
     score: 0,
     best: Number(localStorage.getItem(STORAGE_KEY) || 0),
+    unlockedLevel: Number(localStorage.getItem(UNLOCK_KEY) || 1),
     combo: 1,
     level: 1,
     integrity: 3,
@@ -265,6 +267,49 @@
     playTone(330, 0.25, 'sine', 0.08, 520);
   }
 
+  function syncLevelButtons() {
+    levelBtns.forEach((btn) => {
+      const lvl = Number(btn.dataset.level || 1);
+      const isLocked = lvl > state.unlockedLevel;
+      btn.disabled = isLocked;
+      btn.classList.toggle('locked', isLocked);
+      const meta = btn.querySelector('.level-meta');
+      if (meta) {
+        if (isLocked) meta.textContent = '🔒 Locked';
+        else if (lvl === 1) meta.textContent = 'Tutorial (35s)';
+        else if (lvl === 2) meta.textContent = 'Fast Shards';
+        else meta.textContent = 'Extreme Velocity';
+      }
+    });
+  }
+
+  syncLevelButtons();
+
+  function winLevel() {
+    state.running = false;
+    if (state.score > state.best) {
+      state.best = state.score;
+      localStorage.setItem(STORAGE_KEY, String(state.best));
+    }
+    if (state.level === 1 && state.unlockedLevel < 2) {
+      state.unlockedLevel = 2;
+      localStorage.setItem(UNLOCK_KEY, '2');
+      syncLevelButtons();
+    }
+    updateHUD();
+    overlayKicker.textContent = 'STABILIZATION COMPLETE // SECTOR II UNLOCKED';
+    overlayTitle.textContent = 'SECTOR I VICTORY';
+    overlayDesc.innerHTML = 'Crystal stabilized! <strong>Sector II — Twilight Convergence</strong> is now unlocked.';
+    finalScoreEl.textContent = state.score;
+    finalBestEl.textContent = state.best;
+    finalStats.classList.remove('hidden');
+    startBtn.textContent = 'NEXT LEVEL (SECTOR II)';
+    startBtn.dataset.nextLevel = '2';
+    showMenuPanel('menu');
+    overlay.classList.remove('hidden');
+    playTone(523, 0.35, 'triangle', 0.12, 784);
+  }
+
   function endGame() {
     state.running = false;
     if (state.score > state.best) {
@@ -274,11 +319,12 @@
     updateHUD();
     overlayKicker.textContent = 'ORBITAL COLLAPSE // TELEMETRY LOGGED';
     overlayTitle.textContent = 'ECLIPSE LOST';
-    overlayDesc.innerHTML = 'The gyroscope core lost integrity. Re-align and initiate a new orbit.';
+    overlayDesc.innerHTML = 'The gyroscope core lost integrity. Re-align and retry your orbit.';
     finalScoreEl.textContent = state.score;
     finalBestEl.textContent = state.best;
     finalStats.classList.remove('hidden');
-    startBtn.textContent = 'PLAY AGAIN';
+    startBtn.textContent = 'RETRY';
+    delete startBtn.dataset.nextLevel;
     showMenuPanel('menu');
     overlay.classList.remove('hidden');
     playTone(180, 0.5, 'sawtooth', 0.1, 65);
@@ -319,6 +365,12 @@
 
     state.elapsed += dt;
     timerEl.textContent = formatTimer(state.elapsed);
+
+    // Level 1 Victory after 35s of stabilization
+    if (state.level === 1 && state.elapsed >= 35) {
+      winLevel();
+      return;
+    }
 
     // In Level 1, penumbras activate after 20s (after basic balancing & controlled jolts)
     let penumbraIntensity = 0;
@@ -924,6 +976,11 @@
     if (state.running && state.paused) {
       togglePause();
     } else {
+      if (startBtn.dataset.nextLevel) {
+        state.level = Number(startBtn.dataset.nextLevel);
+        delete startBtn.dataset.nextLevel;
+        levelBtns.forEach((b) => b.classList.toggle('selected', Number(b.dataset.level) === state.level));
+      }
       startGame();
     }
   });
