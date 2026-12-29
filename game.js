@@ -309,7 +309,7 @@
       const meta = btn.querySelector('.level-meta');
       if (meta) {
         if (isLocked) meta.textContent = '🔒 Locked';
-        else if (lvl === 1) meta.textContent = 'Tutorial (35s)';
+        else if (lvl === 1) meta.textContent = 'Tutorial (15s)';
         else if (lvl === 2) meta.textContent = 'Fast Shards';
         else meta.textContent = 'Extreme Velocity';
       }
@@ -424,8 +424,8 @@
     state.elapsed += dt;
     timerEl.textContent = formatTimer(state.elapsed);
 
-    // Level 1 Victory after 35s of stabilization
-    if (state.level === 1 && state.elapsed >= 35) {
+    // Level 1 Victory after 15s of stabilization
+    if (state.level === 1 && state.elapsed >= 15) {
       winLevel();
       return;
     }
