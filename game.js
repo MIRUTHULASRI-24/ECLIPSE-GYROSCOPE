@@ -202,7 +202,7 @@
   function spawnEntity() {
     const angle = Math.random() * Math.PI * 2;
     const dist = Math.hypot(state.cx, state.cy) + 40;
-    const isMote = Math.random() < 0.34;
+    const isMote = Math.random() < (state.level === 1 ? 0.55 : 0.34);
     const levelMult = state.level === 1 ? 0.78 + Math.min(0.25, state.elapsed * 0.008) : 1 + (state.level - 1) * 0.28;
     const speedBase = (105 + Math.min(state.elapsed * 3.2, 160)) * levelMult;
     const speed = isMote ? speedBase * 0.88 : speedBase * (0.95 + Math.random() * 0.25);
@@ -279,6 +279,7 @@
     state.pulseCharge = 0;
     state.elapsed = 0;
     state.spawnTimer = 0.4;
+    state.shieldArc = state.level === 1 ? Math.PI * 0.88 : Math.PI * 0.62;
     state.entities = [];
     state.particles = [];
     state.shockwaves = [];
@@ -530,7 +531,8 @@
     if (state.spawnTimer <= 0) {
       spawnEntity();
       const baseInterval = Math.max(0.28, 1.05 - state.elapsed * 0.014);
-      state.spawnTimer = baseInterval * (1 - penumbraIntensity * 0.22);
+      const levelPace = state.level === 1 ? 1.45 : 1;
+      state.spawnTimer = baseInterval * levelPace * (1 - penumbraIntensity * 0.22);
     }
 
     const shieldRadius = Math.min(state.cx, state.cy, 220) * 0.34;
