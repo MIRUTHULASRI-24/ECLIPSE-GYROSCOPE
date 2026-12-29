@@ -93,8 +93,12 @@
     precessionPhase: 0,
     precessionTilt: 0,
     angularVel: 0,
+    gyro1Angle: -Math.PI / 2,
+    gyro1Vel: 0,
     platformTilt: 0,
     platformTiltVel: 0,
+    rightBeamTilt: 0,
+    rightBeamVel: 0,
     crystalPos: 0,
     crystalVel: 0,
     tiltNoisePhase: 0,
@@ -258,6 +262,10 @@
     state.popups = [];
     state.platformTilt = 0;
     state.platformTiltVel = 0;
+    state.rightBeamTilt = 0;
+    state.rightBeamVel = 0;
+    state.gyro1Angle = -Math.PI / 2;
+    state.gyro1Vel = 0;
     state.crystalPos = 0;
     state.crystalVel = 0;
     state.joltTimer = 5.5;
@@ -337,12 +345,20 @@
   }
 
   function update(dt) {
-    // Keyboard rotation
+    // Keyboard rotation (controls Gyroscope 1 / Left Beam in Level 2+, or main shield in Level 1)
     const rotSpeed = 4.2;
-    if (state.keys.left) state.targetAngle -= rotSpeed * dt;
-    if (state.keys.right) state.targetAngle += rotSpeed * dt;
+    let keyDelta = 0;
+    if (state.keys.left) keyDelta -= rotSpeed * dt;
+    if (state.keys.right) keyDelta += rotSpeed * dt;
 
-    // Smoothly interpolate shield angle & compute angular velocity for precession
+    if (state.level === 1) {
+      state.targetAngle += keyDelta;
+    } else {
+      state.gyro1Angle = normalizeAngle(state.gyro1Angle + keyDelta);
+      state.gyro1Vel = keyDelta / Math.max(dt, 0.001);
+    }
+
+    // Smoothly interpolate mouse/pointer shield angle (Gyroscope 2 / Right Beam in Level 2+)
     const diff = normalizeAngle(state.targetAngle - state.shieldAngle);
     const prevAngle = state.shieldAngle;
     state.shieldAngle = normalizeAngle(state.shieldAngle + diff * Math.min(1, dt * 18));
@@ -385,11 +401,20 @@
     state.tiltNoisePhase += dt * (1.1 + state.level * 0.25);
     const cosmicTorque = Math.sin(state.tiltNoisePhase) * (0.28 + state.level * 0.08) * (1 + penumbraIntensity * 0.65);
     const gravityTorque = Math.sin(state.platformTilt) * 1.15;
-    const gyroCounterTorque = -state.angularVel * 0.32 - Math.cos(state.shieldAngle) * 0.18;
+    const gyro1Torque = state.level === 1 ? -state.angularVel * 0.32 - Math.cos(state.shieldAngle) * 0.18 : -state.gyro1Vel * 0.36;
     const damping = -state.platformTiltVel * 1.8;
 
-    state.platformTiltVel += (cosmicTorque + gravityTorque + gyroCounterTorque + damping) * dt;
+    state.platformTiltVel += (cosmicTorque + gravityTorque + gyro1Torque + damping) * dt;
     state.platformTilt = Math.max(-0.58, Math.min(0.58, state.platformTilt + state.platformTiltVel * dt));
+
+    if (state.level >= 2) {
+      const cosmicTorqueR = Math.cos(state.tiltNoisePhase * 1.2) * (0.28 + state.level * 0.08) * (1 + penumbraIntensity * 0.65);
+      const gravityTorqueR = Math.sin(state.rightBeamTilt) * 1.15;
+      const gyro2Torque = -state.angularVel * 0.34;
+      const dampingR = -state.rightBeamVel * 1.8;
+      state.rightBeamVel += (cosmicTorqueR + gravityTorqueR + gyro2Torque + dampingR) * dt;
+      state.rightBeamTilt = Math.max(-0.58, Math.min(0.58, state.rightBeamTilt + state.rightBeamVel * dt));
+    }
 
     // Random external cosmic jolts disturbing the platform (delayed until 10s in Level 1)
     if (state.level > 1 || state.elapsed >= 10) {
@@ -417,9 +442,9 @@
       pulseBarEl.style.width = `${Math.min(100, state.pulseCharge)}%`;
     }
 
-    // Dual-beam physics in Level 2+: secondary beam tilts oppositely/independently
+    // Dual-beam physics in Level 2+: right beam uses independent rightBeamTilt
     const activeBeamTilt = state.level >= 2 && state.crystalPos > 0
-      ? -state.platformTilt * 0.9 + Math.sin(state.tiltNoisePhase * 1.3) * 0.14
+      ? state.rightBeamTilt
       : state.platformTilt;
 
     // Fragile Crystal sliding physics on the beam (gravity + friction + beam angle)
@@ -759,7 +784,7 @@
     const beamHalfW = shieldRadius * 0.85;
     if (state.level >= 2) {
       // Two tilting beams (Left & Right) sharing the crystal challenge
-      const rightTilt = -state.platformTilt * 0.9 + Math.sin(state.tiltNoisePhase * 1.3) * 0.14;
+      const rightTilt = state.rightBeamTilt;
 
       ctx.save();
       ctx.rotate(state.platformTilt);
@@ -785,7 +810,7 @@
     }
 
     ctx.save();
-    ctx.rotate(state.level >= 2 && state.crystalPos > 0 ? -state.platformTilt * 0.9 + Math.sin(state.tiltNoisePhase * 1.3) * 0.14 : state.platformTilt);
+    ctx.rotate(state.level >= 2 && state.crystalPos > 0 ? state.rightBeamTilt : state.platformTilt);
 
     if (state.level === 1) {
       ctx.strokeStyle = Math.abs(state.platformTilt) > 0.42 ? '#ff4d8d' : 'rgba(247, 195, 92, 0.78)';
