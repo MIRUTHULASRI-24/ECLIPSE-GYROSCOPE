@@ -96,6 +96,7 @@
     crystalPos: 0,
     crystalVel: 0,
     tiltNoisePhase: 0,
+    joltTimer: 6,
     shake: 0,
     elapsed: 0,
     spawnTimer: 0,
@@ -256,6 +257,7 @@
     state.platformTiltVel = 0;
     state.crystalPos = 0;
     state.crystalVel = 0;
+    state.joltTimer = 5.5;
     state.shake = 0;
     updateHUD();
     overlay.classList.add('hidden');
@@ -326,6 +328,24 @@
 
     state.platformTiltVel += (cosmicTorque + gravityTorque + gyroCounterTorque + damping) * dt;
     state.platformTilt = Math.max(-0.58, Math.min(0.58, state.platformTilt + state.platformTiltVel * dt));
+
+    // Random external cosmic jolts disturbing the platform
+    state.joltTimer -= dt;
+    if (state.joltTimer <= 0) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const strength = 0.85 + state.level * 0.22;
+      state.platformTiltVel += dir * strength;
+      state.crystalVel += dir * 0.35;
+      state.shake = 9;
+      state.shockwaves.push({
+        r: 28,
+        maxR: Math.min(state.cx, state.cy) * 0.75,
+        alpha: 0.9
+      });
+      spawnPopup(state.cx, state.cy - 68, 'COSMIC JOLT!', '#ff4d8d');
+      playTone(95, 0.28, 'triangle', 0.11, 48);
+      state.joltTimer = Math.max(3.5, 8.5 - state.level * 1.1) + Math.random() * 3;
+    }
 
     // Penalize stability if crystal platform tilts too far
     if (Math.abs(state.platformTilt) > 0.42) {
