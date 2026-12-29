@@ -431,10 +431,10 @@
       return;
     }
 
-    // Level 2 Victory after 45s AND both beams balanced
+    // Level 2 Victory after 25s AND both beams balanced
     if (
       state.level === 2 &&
-      state.elapsed >= 45 &&
+      state.elapsed >= 25 &&
       Math.abs(state.platformTilt) < 0.25 &&
       Math.abs(state.rightBeamTilt) < 0.25
     ) {
@@ -684,9 +684,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -727,9 +727,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -808,9 +808,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -852,9 +852,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -920,9 +920,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -955,9 +955,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -994,9 +994,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1026,9 +1026,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1086,9 +1086,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1116,9 +1116,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1173,9 +1173,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1229,9 +1229,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1296,9 +1296,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
@@ -1320,9 +1320,9 @@
       ctx.fillStyle = rightOk ? '#38e8ff' : '#ff4d8d';
       ctx.fillText(rightOk ? 'R-BEAM: OK' : 'R-BEAM: TILT', state.cx + 85, state.cy + 64);
 
-      const objText = state.elapsed >= 45
+      const objText = state.elapsed >= 25
         ? 'OBJECTIVE: BALANCE BOTH BEAMS NOW TO WIN!'
-        : `OBJECTIVE: SURVIVE 45s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(45 - state.elapsed))}s)`;
+        : `OBJECTIVE: SURVIVE 25s & BALANCE BOTH BEAMS (${Math.max(0, Math.ceil(25 - state.elapsed))}s)`;
       ctx.font = '600 12px "Space Grotesk", sans-serif';
       ctx.fillStyle = state.elapsed >= 45 ? '#f7c35c' : 'rgba(230, 238, 252, 0.88)';
       ctx.fillText(objText, state.cx, state.height - 26);
