@@ -23,7 +23,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, #0c1428 0%, #050812 55%, #020308 100%);
+  background: radial-gradient(circle at 50% 38%, #1e113a 0%, #0d0720 52%, #04020b 100%);
   color: var(--text-main);
   font-family: var(--font-ui);
   user-select: none;

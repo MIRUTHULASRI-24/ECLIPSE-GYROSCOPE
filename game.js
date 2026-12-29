@@ -82,6 +82,7 @@
     entities: [],
     particles: [],
     shockwaves: [],
+    popups: [],
     keys: { left: false, right: false }
   };
 
@@ -135,6 +136,17 @@
     }
   }
 
+  function spawnPopup(x, y, text, color) {
+    state.popups.push({
+      x,
+      y,
+      text,
+      color,
+      life: 1,
+      vy: -38
+    });
+  }
+
   function spawnEntity() {
     const angle = Math.random() * Math.PI * 2;
     const dist = Math.hypot(state.cx, state.cy) + 40;
@@ -175,8 +187,12 @@
     });
 
     if (cleared > 0) {
-      state.score += cleared * 25 * state.combo;
+      const bonus = cleared * 25 * state.combo;
+      state.score += bonus;
+      spawnPopup(state.cx, state.cy - 54, `PULSE +${bonus}`, '#38e8ff');
       updateHUD();
+    } else {
+      spawnPopup(state.cx, state.cy - 54, 'ECLIPSE PULSE!', '#38e8ff');
     }
   }
 
@@ -204,6 +220,7 @@
     state.entities = [];
     state.particles = [];
     state.shockwaves = [];
+    state.popups = [];
     state.shake = 0;
     updateHUD();
     overlay.classList.add('hidden');
@@ -275,9 +292,11 @@
         const incomingAngle = Math.atan2(e.y - state.cy, e.x - state.cx);
         const angleDiff = Math.abs(normalizeAngle(incomingAngle - state.shieldAngle));
         if (angleDiff <= state.shieldArc / 2 + 0.08) {
-          state.score += 15 * state.combo;
+          const pts = 15 * state.combo;
+          state.score += pts;
           state.pulseCharge = Math.min(100, state.pulseCharge + 10);
           spawnParticles(e.x, e.y, '#38e8ff', 10, 140);
+          spawnPopup(e.x, e.y - 10, `+${pts}`, '#38e8ff');
           playTone(540, 0.09, 'triangle', 0.07, 720);
           state.entities.splice(i, 1);
           updateHUD();
@@ -288,10 +307,12 @@
       // Check core collision
       if (dist <= coreRadius + e.r) {
         if (e.isMote) {
-          state.score += 30 * state.combo;
+          const pts = 30 * state.combo;
+          state.score += pts;
           state.combo = Math.min(10, state.combo + 1);
           state.pulseCharge = Math.min(100, state.pulseCharge + 18);
           spawnParticles(e.x, e.y, '#f7c35c', 12, 120);
+          spawnPopup(e.x, e.y - 14, `+${pts}  x${state.combo}`, '#f7c35c');
           playTone(660, 0.14, 'sine', 0.08, 880);
         } else {
           state.integrity -= 1;
@@ -326,6 +347,139 @@
       s.alpha = Math.max(0, 1 - s.r / s.maxR);
       if (s.alpha <= 0) state.shockwaves.splice(i, 1);
     }
+
+    // Update arcade popups
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y += pop.vy * dt;
+      pop.life -= dt * 1.35;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+  }
+
+  function drawObservatoryBackdrop(now) {
+    // Starry purple cosmic nebula
+    const nebula = ctx.createRadialGradient(
+      state.cx,
+      state.cy * 0.85,
+      20,
+      state.cx,
+      state.cy,
+      Math.max(state.width, state.height) * 0.72
+    );
+    nebula.addColorStop(0, 'rgba(110, 56, 195, 0.28)');
+    nebula.addColorStop(0.45, 'rgba(48, 22, 98, 0.22)');
+    nebula.addColorStop(1, 'rgba(5, 3, 14, 0)');
+    ctx.fillStyle = nebula;
+    ctx.fillRect(0, 0, state.width, state.height);
+
+    // Starfield
+    for (const s of state.stars) {
+      const twinkle = 0.6 + 0.4 * Math.sin(now * 0.0022 + s.twinkle);
+      ctx.fillStyle = `rgba(232, 220, 255, ${s.alpha * twinkle})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Observatory Dome Ribs & Arch
+    const domeR = Math.min(state.width * 0.49, state.height * 0.88);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.16)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(state.cx, state.height * 0.98, domeR, Math.PI * 1.04, Math.PI * 1.96);
+    ctx.stroke();
+
+    // Inner dome ribs
+    ctx.strokeStyle = 'rgba(165, 130, 235, 0.11)';
+    ctx.lineWidth = 1.25;
+    for (let i = -2; i <= 2; i++) {
+      if (i === 0) continue;
+      ctx.beginPath();
+      ctx.ellipse(
+        state.cx,
+        state.height * 0.98,
+        domeR * Math.abs(i) * 0.28,
+        domeR,
+        0,
+        Math.PI * 1.02,
+        Math.PI * 1.98
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCrystalBeam(now) {
+    const pulseBoost = state.pulseCharge >= 100 ? 1.45 : 1 + (state.pulseCharge / 100) * 0.35;
+    const beamWidth = (10 + Math.sin(now * 0.006) * 2.5) * pulseBoost;
+
+    ctx.save();
+    const beamGrad = ctx.createLinearGradient(state.cx - beamWidth, 0, state.cx + beamWidth, 0);
+    beamGrad.addColorStop(0, 'rgba(56, 232, 255, 0)');
+    beamGrad.addColorStop(0.5, 'rgba(165, 245, 255, 0.28)');
+    beamGrad.addColorStop(1, 'rgba(56, 232, 255, 0)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(state.cx - beamWidth * 1.8, 0, beamWidth * 3.6, state.height);
+
+    // Core crystal filament
+    ctx.strokeStyle = state.pulseCharge >= 100 ? 'rgba(247, 195, 92, 0.55)' : 'rgba(180, 248, 255, 0.38)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(state.cx, 0);
+    ctx.lineTo(state.cx, state.height);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawObservatoryBalconies() {
+    const w = state.width;
+    const h = state.height;
+    const balcW = Math.min(110, w * 0.14);
+    const balcY = h * 0.72;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 7, 22, 0.86)';
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.28)';
+    ctx.lineWidth = 1.5;
+
+    // Left balcony
+    ctx.beginPath();
+    ctx.moveTo(0, balcY);
+    ctx.lineTo(balcW, balcY);
+    ctx.lineTo(balcW * 0.82, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Right balcony
+    ctx.beginPath();
+    ctx.moveTo(w, balcY);
+    ctx.lineTo(w - balcW, balcY);
+    ctx.lineTo(w - balcW * 0.82, h);
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Balcony railing posts
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.35)';
+    for (let i = 1; i <= 3; i++) {
+      const lx = (balcW / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(lx, balcY);
+      ctx.lineTo(lx, balcY - 12);
+      ctx.stroke();
+
+      const rx = w - (balcW / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(rx, balcY);
+      ctx.lineTo(rx, balcY - 12);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function draw(now) {
@@ -339,14 +493,8 @@
       );
     }
 
-    // Starfield
-    for (const s of state.stars) {
-      const twinkle = 0.65 + 0.35 * Math.sin(now * 0.002 + s.twinkle);
-      ctx.fillStyle = `rgba(210, 230, 255, ${s.alpha * twinkle})`;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    drawObservatoryBackdrop(now);
+    drawCrystalBeam(now);
 
     // Observatory reticle rings
     const maxR = Math.min(state.cx, state.cy) * 0.92;
@@ -365,19 +513,23 @@
 
     ctx.save();
     ctx.rotate(state.gimbalRot1);
-    ctx.strokeStyle = 'rgba(247, 195, 92, 0.22)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.55)';
+    ctx.shadowColor = '#f7c35c';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(0, 0, shieldRadius + 24, (shieldRadius + 24) * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, shieldRadius + 26, (shieldRadius + 26) * 0.42, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
     ctx.save();
     ctx.rotate(state.gimbalRot2);
-    ctx.strokeStyle = 'rgba(56, 232, 255, 0.2)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(247, 195, 92, 0.35)';
+    ctx.shadowColor = '#f7c35c';
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(0, 0, shieldRadius + 14, (shieldRadius + 14) * 0.48, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, shieldRadius + 15, (shieldRadius + 15) * 0.48, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
@@ -463,6 +615,21 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+
+    // Arcade floating popups
+    ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    for (const pop of state.popups) {
+      ctx.globalAlpha = Math.max(0, pop.life);
+      ctx.fillStyle = pop.color;
+      ctx.shadowColor = pop.color;
+      ctx.shadowBlur = 8;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+
+    drawObservatoryBalconies();
 
     ctx.restore();
   }
