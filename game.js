@@ -452,23 +452,23 @@
       penumbraIntensity = raw * ramp;
     }
 
-    // Physics-based tilting beam & gyroscopic counter-torque
-    state.tiltNoisePhase += dt * (1.1 + state.level * 0.25);
-    const cosmicTorque = Math.sin(state.tiltNoisePhase) * (0.28 + state.level * 0.08) * (1 + penumbraIntensity * 0.65);
-    const gravityTorque = Math.sin(state.platformTilt) * 1.15;
-    const gyro1Torque = state.level === 1 ? -state.angularVel * 0.32 - Math.cos(state.shieldAngle) * 0.18 : -state.gyro1Vel * 0.36;
-    const damping = -state.platformTiltVel * 1.8;
+    // Physics-based tilting beam & gyroscopic counter-torque (stabilized for smooth play)
+    state.tiltNoisePhase += dt * (0.9 + state.level * 0.2);
+    const cosmicTorque = Math.sin(state.tiltNoisePhase) * (0.08 + state.level * 0.03) * (1 + penumbraIntensity * 0.35);
+    const gravityTorque = -Math.sin(state.platformTilt) * 0.65;
+    const gyro1Torque = state.level === 1 ? -state.angularVel * 0.18 : -state.gyro1Vel * 0.24;
+    const damping = -state.platformTiltVel * 3.6;
 
     state.platformTiltVel += (cosmicTorque + gravityTorque + gyro1Torque + damping) * dt;
-    state.platformTilt = Math.max(-0.58, Math.min(0.58, state.platformTilt + state.platformTiltVel * dt));
+    state.platformTilt = Math.max(-0.35, Math.min(0.35, state.platformTilt + state.platformTiltVel * dt));
 
     if (state.level >= 2) {
-      const cosmicTorqueR = Math.cos(state.tiltNoisePhase * 1.2) * (0.28 + state.level * 0.08) * (1 + penumbraIntensity * 0.65);
-      const gravityTorqueR = Math.sin(state.rightBeamTilt) * 1.15;
-      const gyro2Torque = -state.angularVel * 0.34;
-      const dampingR = -state.rightBeamVel * 1.8;
+      const cosmicTorqueR = Math.cos(state.tiltNoisePhase * 1.1) * (0.08 + state.level * 0.03) * (1 + penumbraIntensity * 0.35);
+      const gravityTorqueR = -Math.sin(state.rightBeamTilt) * 0.65;
+      const gyro2Torque = -state.angularVel * 0.22;
+      const dampingR = -state.rightBeamVel * 3.6;
       state.rightBeamVel += (cosmicTorqueR + gravityTorqueR + gyro2Torque + dampingR) * dt;
-      state.rightBeamTilt = Math.max(-0.58, Math.min(0.58, state.rightBeamTilt + state.rightBeamVel * dt));
+      state.rightBeamTilt = Math.max(-0.35, Math.min(0.35, state.rightBeamTilt + state.rightBeamVel * dt));
     }
 
     // Random external cosmic jolts disturbing the platform (delayed until 10s in Level 1)
@@ -506,9 +506,9 @@
       ? state.rightBeamTilt
       : state.platformTilt;
 
-    // Fragile Crystal sliding physics on the beam (gravity + friction + beam angle)
-    const crystalGravity = 2.6 * Math.sin(activeBeamTilt);
-    const crystalFriction = -state.crystalVel * 1.9;
+    // Fragile Crystal sliding physics on the beam (gentle gravity + strong friction + self-centering)
+    const crystalGravity = 1.2 * Math.sin(activeBeamTilt) - state.crystalPos * 0.45;
+    const crystalFriction = -state.crystalVel * 3.2;
     state.crystalVel += (crystalGravity + crystalFriction) * dt;
     state.crystalPos += state.crystalVel * dt;
 
