@@ -632,8 +632,9 @@
     ctx.fillStyle = nebula;
     ctx.fillRect(0, 0, state.width, state.height);
 
-    // Starfield
+    // Starfield with subtle drift & twinkle
     for (const s of state.stars) {
+      s.x = (s.x + 0.06 * s.r) % state.width;
       const twinkle = 0.6 + 0.4 * Math.sin(now * 0.0022 + s.twinkle);
       ctx.fillStyle = `rgba(232, 220, 255, ${s.alpha * twinkle})`;
       ctx.beginPath();
@@ -1236,14 +1237,17 @@
     ctx.restore();
     }
 
-    // Particles
+    // Glowing Particles
     for (const p of state.particles) {
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
 
     // Arcade floating popups
