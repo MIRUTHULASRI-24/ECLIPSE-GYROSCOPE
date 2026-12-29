@@ -40,6 +40,28 @@
   // Audio synthesizer (Web Audio API)
   let audioCtx = null;
   let muted = false;
+  let bgmTimer = null;
+  let bgmStep = 0;
+  let warnCooldown = 0;
+  let gyroSoundCooldown = 0;
+
+  function startBGM() {
+    if (bgmTimer || muted) return;
+    const notes = [110, 130.81, 164.81, 196, 220, 196, 164.81, 146.83];
+    bgmTimer = setInterval(() => {
+      if (muted || !state.running || state.paused || !audioCtx) return;
+      const freq = notes[bgmStep % notes.length];
+      bgmStep++;
+      playTone(freq, 0.22, 'triangle', 0.032);
+    }, 260);
+  }
+
+  function stopBGM() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
 
   function ensureAudio() {
     if (!audioCtx && !muted) {
@@ -273,6 +295,7 @@
     updateHUD();
     overlay.classList.add('hidden');
     playTone(330, 0.25, 'sine', 0.08, 520);
+    startBGM();
   }
 
   function syncLevelButtons() {
@@ -380,8 +403,18 @@
     const targetTilt = Math.min(0.32, Math.abs(state.angularVel) * 0.035);
     state.precessionTilt += (targetTilt - state.precessionTilt) * Math.min(1, dt * 8);
 
-    if (state.shake > 0) {
-      state.shake = Math.max(0, state.shake - dt * 28);
+    // Gyro rotation audio feedback
+    if (gyroSoundCooldown > 0) gyroSoundCooldown -= dt;
+    if (state.running && !state.paused && (Math.abs(state.angularVel) > 2.2 || Math.abs(state.gyro1Vel) > 2.2) && gyroSoundCooldown <= 0) {
+      playTone(260 + Math.min(180, Math.abs(state.angularVel) * 18), 0.05, 'sine', 0.02);
+      gyroSoundCooldown = 0.09;
+    }
+
+    // Crystal warning beep when near edge
+    if (warnCooldown > 0) warnCooldown -= dt;
+    if (state.running && !state.paused && Math.abs(state.crystalPos) > 0.65 && warnCooldown <= 0) {
+      playTone(880, 0.09, 'square', 0.04, 660);
+      warnCooldown = 0.45;
     }
 
     if (!state.running || state.paused) return;
@@ -1357,6 +1390,8 @@
   muteBtn.addEventListener('click', () => {
     muted = !muted;
     muteIcon.textContent = muted ? '🔇' : '🔊';
+    if (muted) stopBGM();
+    else if (state.running) startBGM();
   });
 
   startBtn.addEventListener('click', () => {
